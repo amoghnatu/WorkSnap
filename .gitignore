@@ -1,0 +1,53 @@
+# User data - never commit personal screenshots, reports, or state
+screenshots/
+reports/
+logs/
+config.json
+state.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+.conda/
+
+# IDE and editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary test data (keep some for examples but generally ignore heavy test folders)
+screenshots/test-*/
+
+# Any local overrides
+*.local
+.env

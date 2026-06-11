@@ -1,0 +1,28 @@
+[project]
+name = "worksnap"
+version = "0.1.0"
+description = "Local-only automatic multi-monitor screenshot capture + intelligent daily work analysis and reporting at ~6 PM. Everything stays on your device."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "WorkSnap" }]
+dependencies = [
+    "typer[all]>=0.12",
+    "mss>=9.0",
+    "Pillow>=10.0",
+    "easyocr>=1.7.0",
+    "apscheduler>=3.10.0",
+    "psutil>=5.9.0",
+    "imagehash>=4.3.0",
+    "ollama>=0.3.0",
+    "python-dateutil>=2.8.0",
+]
+
+[project.scripts]
+worksnap = "worksnap.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["worksnap"]

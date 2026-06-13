@@ -2,6 +2,8 @@
 
 **Fully local, private, automatic multi-monitor screenshot capture + intelligent daily work analysis.**
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
 - Captures screenshots of **all your monitors** on a configurable interval (default: every 2 minutes).
 - Filenames: `monitor-N_YYYY-MM-DD_HH-MM-SS.png` (N = 1 for primary, etc.).
 - Every day around 6 PM local time (and on-demand), it analyzes the day's screenshots locally and produces a **thorough, intelligent Markdown report** in `reports/`.
@@ -330,6 +332,20 @@ This repository is designed so that a new user (or someone re-installing) can ge
 All personal data (`screenshots/`, `reports/`, `logs/`, `config.json`, `state.json`) is excluded via `.gitignore`.
 
 Contributions and forks are welcome. The code is intentionally straightforward.
+
+## License
+
+This project is released under the **MIT License**.
+
+See the [LICENSE](LICENSE) file for the full text.
+
+### What this means (simple version)
+
+- You are free to use, copy, modify, and even sell this software (for personal or commercial purposes).
+- You **must** keep the original copyright notice and the MIT license text when you distribute copies or modified versions.
+- The software is provided "**as is**" — no warranties or guarantees. The authors are not responsible for any problems it might cause.
+
+MIT is one of the most popular and permissive open source licenses. It gives maximum freedom to others while requiring only minimal attribution.
 
 Enjoy knowing exactly what you got done, privately and automatically.
 

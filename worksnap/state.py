@@ -6,6 +6,7 @@ import json
 import os
 import time
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -20,6 +21,8 @@ class State:
     runner_pid: int | None = None
     last_capture_ts: str | None = None  # ISO-ish for display
     last_report_date: str | None = None  # YYYY-MM-DD of last successful analysis
+    paused: bool = False
+    paused_until: str | None = None  # ISO timestamp if temporarily paused
 
 
 STATE_FILE = "state.json"
@@ -100,3 +103,30 @@ def update_last_report(date_str: str) -> None:
 
 def get_last_report_date() -> str | None:
     return load_state().last_report_date
+
+
+def is_paused() -> bool:
+    st = load_state()
+    if not st.paused:
+        return False
+    if st.paused_until:
+        try:
+            until = datetime.fromisoformat(st.paused_until)
+            if datetime.now() > until:
+                # Auto-resume if time has passed
+                set_paused(False)
+                return False
+        except Exception:
+            pass
+    return True
+
+
+def set_paused(paused: bool, minutes: int | None = None):
+    st = load_state()
+    st.paused = bool(paused)
+    if paused and minutes and minutes > 0:
+        until = datetime.now() + timedelta(minutes=minutes)
+        st.paused_until = until.isoformat()
+    else:
+        st.paused_until = None
+    save_state(st)

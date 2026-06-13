@@ -227,7 +227,8 @@ def _heuristic_report(label: str, events: list[dict], shots_count_before_dedup: 
     lines.append("## Summary (Heuristic)\n")
     lines.append(f"Activity was visible across {len(hours_active)} hour(s) during this {'test capture' if is_test else 'day'}. ")
     lines.append("The most frequently detected contexts were based on on-screen text. ")
-    lines.append("For a much richer narrative, start Ollama locally and pull a model (see README).\n")
+    lines.append("Note: Full LLM-powered analysis was not available this time (Ollama server not reachable or configured model not ready at report time). ")
+    lines.append("For much richer reports, ensure Ollama is running and the model in config is pulled (the tool will attempt to auto-pull if internet is available). See README for details.\n")
 
     return "\n".join(lines)
 
@@ -429,6 +430,19 @@ def generate_report(
     if _ollama_available():
         model = cfg.ollama_model
         print(f"  Ollama detected — using model '{model}' for intelligent synthesis.")
+
+        # Attempt to auto-pull the model if not present (to make it "just work")
+        try:
+            import ollama
+            available = [m.get("name", "") for m in ollama.list().get("models", [])]
+            if not any(m == model or m.startswith(f"{model}:") for m in available):
+                print(f"  Model '{model}' not found locally. Pulling it now (one-time, may take several minutes)...")
+                ollama.pull(model)
+                print(f"  Successfully pulled '{model}'.")
+        except Exception as pull_err:
+            logger.warning(f"Could not auto-pull model '{model}': {pull_err}")
+            # Will likely fail in chat and fall back
+
         try:
             prompt = _build_llm_prompt(label, events, is_test=is_test_run)
             llm_out = _call_ollama(model, prompt, images=vision_images if cfg.use_vision else None)
@@ -438,7 +452,7 @@ def generate_report(
             report_md += f"- Samples after dedup: {len(events)}\n"
             report_md += f"- Vision images sent to model: {len(vision_images) if cfg.use_vision else 0}\n"
         except Exception as exc:
-            logger.exception("Ollama call failed, falling back to heuristic: %s", exc)
+            logger.exception("Ollama call failed after attempting pull, falling back to heuristic: %s", exc)
             report_md = _heuristic_report(label, events, before, is_test=is_test_run)
     else:
         print("  Ollama not reachable — using high-quality local heuristic report.")

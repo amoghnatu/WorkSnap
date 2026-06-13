@@ -16,6 +16,7 @@ from .capture import capture_all_monitors, enumerate_monitors
 from .config import load_config
 from .state import (
     is_enabled,
+    is_paused,
     is_runner_alive,
     set_runner_pid,
     update_last_capture,
@@ -133,6 +134,11 @@ def run_forever() -> None:
 
             if not is_enabled():
                 logger.info("Disabled via state. Runner will idle.")
+                time.sleep(10)
+                continue
+
+            if is_paused():
+                logger.info("Paused. Runner will idle.")
                 time.sleep(10)
                 continue
 

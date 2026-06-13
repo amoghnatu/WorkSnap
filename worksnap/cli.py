@@ -6,7 +6,7 @@ import os
 import subprocess
 import sys
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import psutil
@@ -22,9 +22,11 @@ from .config import load_config, update_config
 from .state import (
     get_runner_pid,
     is_enabled,
+    is_paused,
     is_runner_alive,
     load_state,
     set_enabled,
+    set_paused,
     set_runner_pid,
 )
 from .utils import (
@@ -54,6 +56,11 @@ def _print_status() -> None:
     alive = is_runner_alive()
     pid = get_runner_pid()
     rprint(f"  Runner:  {'[green]RUNNING[/green]' if alive else '[yellow]STOPPED[/yellow]'} (pid={pid})")
+
+    if is_paused():
+        rprint("  Paused:  [yellow]YES[/yellow] (use `worksnap resume` to continue)")
+    else:
+        rprint("  Paused:  [green]NO[/green]")
 
     rprint(f"  Interval: {cfg.screenshot_interval_minutes} min")
     rprint(f"  Analysis hour: {cfg.analysis_hour}:00 local")
@@ -110,9 +117,13 @@ def disable():
 
 @app.command()
 def start(foreground: bool = typer.Option(False, "--foreground", "-f", help="Run in foreground instead of detached.")):
-    """Launch the background screenshot + analysis runner (respects the enabled flag)."""
+    """Launch the background screenshot + analysis runner (respects enabled and paused state)."""
     if not is_enabled():
         rprint("[red]Tool is disabled.[/red] Run 'worksnap enable' first.")
+        raise typer.Exit(1)
+
+    if is_paused():
+        rprint("[yellow]WorkSnap is currently paused.[/yellow] Use `worksnap resume` to continue.")
         raise typer.Exit(1)
 
     if is_runner_alive():
@@ -387,6 +398,32 @@ def config(
     # Fallback to list
     cfg = load_config()
     rprint(cfg)
+
+
+@app.command()
+def pause(
+    minutes: int | None = typer.Argument(None, help="Pause for this many minutes (optional). Pauses until `resume` if omitted."),
+):
+    """Temporarily pause capturing (e.g. during sensitive work or meetings).
+
+    Examples:
+      worksnap pause          # pause until you run `resume`
+      worksnap pause 45       # pause for 45 minutes, then auto-resume
+    """
+    set_paused(True, minutes)
+    if minutes and minutes > 0:
+        until = datetime.now() + timedelta(minutes=minutes)
+        rprint(f"[yellow]WorkSnap paused for {minutes} minutes (until ~{until.strftime('%H:%M')}).[/yellow]")
+        rprint("It will auto-resume after the time elapses, or use `worksnap resume` to unpause early.")
+    else:
+        rprint("[yellow]WorkSnap paused until you run `worksnap resume`.[/yellow]")
+
+
+@app.command()
+def resume():
+    """Resume capturing after a pause."""
+    set_paused(False)
+    rprint("[green]WorkSnap resumed.[/green]")
 
 
 @app.command(hidden=True)
